@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "morpho-gcn"
+version = "0.1.0"
+description = "Task-agnostic Graph Convolutional Network for morphometric landmark refinement"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "torch",
+    "torch-geometric",
+    "SimpleITK",
+    "pandas",
+    "matplotlib",
+    "scipy",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["morpho_gcn*"]
