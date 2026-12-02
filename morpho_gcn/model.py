@@ -8,7 +8,7 @@ from torch_geometric.nn import GCNConv
 
 class PhiPerCandidate(nn.Module):
     """Element-wise embedder: R^D -> R^E (applied row-wise).
-       R - is the number of candidate descriptors per measurment (Monte carlo generator)
+       D - number of descriptors per candidate (from the sample generator)
        E - embedding dimension
     """
 
@@ -26,8 +26,8 @@ class PhiPerCandidate(nn.Module):
 
 class CandContextFuse(nn.Module):
     """
-        This guy is needed to kinda inject the context from the graph into each candidate emebdding
-        Fusion block: [K,E] + context[E] -> [K,E] (residual).
+        Fusion block: injects the graph context into each candidate embedding,
+        [K,E] + context[E] -> [K,E] (residual).
     """
 
     def __init__(self, E, hidden_dim=None):

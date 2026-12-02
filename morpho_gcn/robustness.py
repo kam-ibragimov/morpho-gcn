@@ -12,6 +12,16 @@ class CandidateRobustness:
     P_GRID = [0.0, 0.05, 0.10, 0.20, 0.50, 1.0]
     N_SEEDS = 10
 
+    def __init__(self, units=None):
+        """
+        Parameters
+        ----------
+        units : str | None
+            Units of the landmark coordinates, appended to the detection error name
+            (units="mm" -> "detection_error_mm"). None keeps the neutral "detection_error".
+        """
+        self.detection_error_name = f"detection_error_{units}" if units else "detection_error"
+
     @staticmethod
     def perturb_candidates(original_data, sigma, p, seed):
         """
@@ -39,7 +49,7 @@ class CandidateRobustness:
     def _compute_detection_error(gt_folder, perturbed_data, landmark_keys):
         """
         Euclidean distance from pts[0] (CoM candidate) to GT per landmark.
-        Returns mean over landmarks of the median error across cases (mm).
+        Returns mean over landmarks of the median error across cases.
 
         Parameters
         ----------
@@ -142,7 +152,7 @@ class CandidateRobustness:
         df_results.to_csv(result_folder / "robustness_noise_sweep.csv", index=False)
 
         for metric, mean_col, std_col in [
-            ("detection_error_mm", "det_mean", "det_std"),
+            (self.detection_error_name, "det_mean", "det_std"),
             ("gnn_mae", "gnn_mean", "gnn_std"),
             ("com_mae", "com_mean", "com_std"),
         ]:

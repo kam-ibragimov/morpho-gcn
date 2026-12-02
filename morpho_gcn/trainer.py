@@ -540,45 +540,45 @@ class MorphoGCN_Trainer:
         return df, all_predictions, all_targets, centerpoint_labels
 
     def _run_with_retry(self, model_folder, reference_landmark_folders, candidates_json_file,
-                        mae_length_threshold, max_retries, result_folder=None):
-        use_threshold = mae_length_threshold is not None
+                        mae_primary_threshold, max_retries, result_folder=None):
+        use_threshold = mae_primary_threshold is not None
         n_attempts = max_retries if use_threshold else 1
 
         # Determine which measurements to use for MAE threshold check
         if self.measurement_groups:
-            threshold_meas = list(self.measurement_groups.values())[0]
+            primary_meas = list(self.measurement_groups.values())[0]
         else:
-            threshold_meas = None  # use all
+            primary_meas = None  # use all
 
         best_df = None
-        best_len = float('inf')
-        best_ang = float('inf')
+        best_primary = float('inf')
+        best_secondary = float('inf')
         fallback_df = None
-        fallback_len = float('inf')
-        fallback_ang = float('inf')
+        fallback_primary = float('inf')
+        fallback_secondary = float('inf')
 
         for attempt in range(n_attempts):
             df, _, _, _ = self._evaluate_once(model_folder, reference_landmark_folders, candidates_json_file)
 
             if use_threshold:
-                meas_for_len = threshold_meas if threshold_meas else df["measurement"].unique().tolist()
-                cur_len = self._compute_mean_norm_mae(df, "abs_err_gnn", meas_for_len)
-                cur_ang = cur_len  # single metric if no groups
+                meas_for_primary = primary_meas if primary_meas else df["measurement"].unique().tolist()
+                cur_primary = self._compute_mean_norm_mae(df, "abs_err_gnn", meas_for_primary)
+                cur_secondary = cur_primary  # single metric if no groups
                 if self.measurement_groups and len(self.measurement_groups) > 1:
-                    ang_meas = list(self.measurement_groups.values())[1]
-                    cur_ang = self._compute_mean_norm_mae(df, "abs_err_gnn", ang_meas)
+                    secondary_meas = list(self.measurement_groups.values())[1]
+                    cur_secondary = self._compute_mean_norm_mae(df, "abs_err_gnn", secondary_meas)
 
                 print(f"[attempt {attempt + 1}/{n_attempts}] "
-                      f"primary MAE: {cur_len:.2f}%  secondary MAE: {cur_ang:.2f}%")
+                      f"primary MAE: {cur_primary:.2f}%  secondary MAE: {cur_secondary:.2f}%")
 
-                if (cur_len, cur_ang) < (fallback_len, fallback_ang):
-                    fallback_len, fallback_ang = cur_len, cur_ang
+                if (cur_primary, cur_secondary) < (fallback_primary, fallback_secondary):
+                    fallback_primary, fallback_secondary = cur_primary, cur_secondary
                     fallback_df = df
 
-                if cur_len <= mae_length_threshold and (cur_len, cur_ang) < (best_len, best_ang):
-                    best_len, best_ang = cur_len, cur_ang
+                if cur_primary <= mae_primary_threshold and (cur_primary, cur_secondary) < (best_primary, best_secondary):
+                    best_primary, best_secondary = cur_primary, cur_secondary
                     best_df = df
-                    print(f"  New best — primary={cur_len:.2f}%  secondary={cur_ang:.2f}%")
+                    print(f"  New best — primary={cur_primary:.2f}%  secondary={cur_secondary:.2f}%")
                     if result_folder:
                         Path(result_folder).mkdir(parents=True, exist_ok=True)
                         best_df.to_csv(result_folder + "gnn_vs_center_comparison.csv", index=False)
@@ -708,13 +708,13 @@ class MorphoGCN_Trainer:
         print(f"[aggregated] Saved tables → {result_folder}")
 
     def compare_gnn_vs_center(self, model_folder, reference_landmark_folders, candidates_json_file,
-                              result_folder, mae_length_threshold=None, max_retries=5):
+                              result_folder, mae_primary_threshold=None, max_retries=5):
         ref_by_case, _ = self.__compute_reference_metrics_from_jsons(reference_landmark_folders)
         if not ref_by_case:
             raise RuntimeError("No testing JSONs found -> unable to compute reference metrics.")
         best_df = self._run_with_retry(
             model_folder, reference_landmark_folders, candidates_json_file,
-            mae_length_threshold, max_retries, result_folder
+            mae_primary_threshold, max_retries, result_folder
         )
         self._save_comparison_results(best_df, result_folder)
 
