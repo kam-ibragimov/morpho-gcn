@@ -59,19 +59,6 @@ class nnUnet_CandidatePointGenerator:
         arr = arr[1:, :, :, :]
         return self.__extract_one_case(arr, resolution, origin)
 
-    def __ellipsoid_mask(self, min_dist, spacing):
-        dz, dy, dx = spacing
-        rz = max(1, int(np.ceil(min_dist / dz)))
-        ry = max(1, int(np.ceil(min_dist / dy)))
-        rx = max(1, int(np.ceil(min_dist / dx)))
-        z = np.arange(-rz, rz + 1)
-        y = np.arange(-ry, ry + 1)
-        x = np.arange(-rx, rx + 1)
-        zz, yy, xx = np.meshgrid(z, y, x, indexing="ij")
-        d2 = (zz * dz) ** 2 + (yy * dy) ** 2 + (xx * dx) ** 2
-        mask = d2 <= (min_dist + 1e-9) ** 2
-        return mask
-
     def __find_peaks_center_greedy(self, vol, N, min_dist, spacing_zyx=(1.0, 1.0, 1.0),
                                    start_frac=0.99,
                                    min_frac=0.10,

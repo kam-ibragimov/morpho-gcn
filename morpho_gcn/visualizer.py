@@ -1,7 +1,6 @@
 import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
 from pathlib import Path
 
 matplotlib.use("Agg")

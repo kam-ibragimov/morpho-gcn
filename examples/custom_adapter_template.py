@@ -4,7 +4,7 @@ Template: connect morpho_gcn to your own task.
 Replace the three sections marked with TODO.
 """
 import numpy as np
-from morpho_gcn import MorphoGCN_Trainer, nnUnet_CandidatePointGenerator
+from morpho_gcn import MorphoGCN_Trainer
 
 # ── TODO 1: Your landmark names ──────────────────────────────────────────────
 LANDMARK_NAMES = ["point_A", "point_B", "point_C"]  # replace with yours

@@ -1,6 +1,5 @@
 ﻿"""Tests for MorphoGCN model — run with synthetic data, no real images needed."""
 import numpy as np
-import pytest
 import torch
 
 from morpho_gcn.model import MorphoGCN

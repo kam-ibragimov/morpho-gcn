@@ -216,9 +216,6 @@ class MorphoGCN_Trainer:
 
         return df
 
-    def __subset_name(self, case):
-        return self.cohort_fn(case)
-
     def __describe_series(self, s):
         s = pd.to_numeric(s, errors="coerce")
         s = s[np.isfinite(s)]

@@ -1,6 +1,5 @@
 ﻿"""Tests for MorphoGNN_SampleGenerator with synthetic landmarks and measurement_fn."""
 import numpy as np
-import pytest
 
 from morpho_gcn.sample_generator import MorphoGNN_SampleGenerator
 
